@@ -129,7 +129,7 @@ export default function App() {
         <Editor spec={spec} onChange={edit} />
       </div>
 
-      {busy === "solve" && <p className="card muted no-print">Solving… this usually takes a few seconds.</p>}
+      {busy === "solve" && <p className="card muted no-print">Solving… this takes up to about 10 seconds (the solver keeps improving the timetable until its time limit).</p>}
 
       <div ref={resultRef} />
       {result && busy !== "solve" && (

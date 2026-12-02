@@ -76,7 +76,7 @@ export function emptySpec(): Spec {
     rooms: [{ id: "r1", name: "Room 1", type: "classroom", capacity: 40 }],
     classes: [],
     lessons: [],
-    options: { spread_subjects: true, avoid_last_period: true, compact_teachers: true, time_limit: 15 },
+    options: { spread_subjects: true, avoid_last_period: true, compact_teachers: true, time_limit: 10 },
   };
 }
 
