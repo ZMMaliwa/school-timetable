@@ -1,0 +1,27 @@
+# Render Blueprint: one free web service. Django serves the API and the built React app.
+services:
+  - type: web
+    name: school-timetable
+    runtime: python
+    plan: free
+    buildCommand: >-
+      cd frontend && npm ci && npm run build &&
+      cd ../backend && pip install -r requirements.txt &&
+      python manage.py collectstatic --noinput && python manage.py migrate
+    # One worker with threads: the solver itself uses 2 CPU threads per request.
+    startCommand: cd backend && gunicorn config.wsgi --workers 1 --threads 4 --timeout 60
+    healthCheckPath: /api/health/
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5
+      - key: NODE_VERSION
+        value: "22"
+      - key: DJANGO_DEBUG
+        value: "false"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_ALLOWED_HOSTS
+        value: localhost
+      # Optional: a PostgreSQL URL to keep saved timetables across deploys (SQLite otherwise).
+      - key: DATABASE_URL
+        sync: false
