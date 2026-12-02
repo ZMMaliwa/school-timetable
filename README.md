@@ -2,7 +2,7 @@
 
 Builds clash-free school timetables with a **constraint solver** (Google OR-Tools CP-SAT). You enter the teachers, rooms, classes and how many lessons each class needs per subject. The app finds a timetable with no clashes, then improves it so that subjects are spread across the week, the last period stays free and teachers have no idle gaps. When no timetable is possible, it explains why in plain language.
 
-**Live demo:** _coming soon_
+**Live demo:** https://school-timetable-lfh7.onrender.com (free hosting, so the first load after a quiet spell can take ~50 seconds)
 
 ![Generated timetable](docs/screenshot.png)
 
@@ -52,7 +52,7 @@ Variables are only created for valid options: rooms of the right type that fit t
 
 **Explaining failures:** before solving, `diagnose()` runs fast counting checks: each class's and teacher's load against the available periods, demand for each room type against its capacity, rooms large enough for each class, and per-week totals against daily limits. These catch most impossible setups and name the exact cause. If the totals add up but the combination is still impossible, the solver proves it infeasible and the app suggests what to relax.
 
-The sample school (4 classes, 8 teachers, 6 rooms, 112 lessons a week) solves to a **proven optimal** timetable in about 1.5 seconds, with zero penalty.
+The sample school (4 classes, 8 teachers, 6 rooms, 112 lessons a week) solves to a **proven optimal** timetable in about 1.5 seconds on a laptop, with zero penalty. On the free hosting plan, which has very little CPU, the solver stops at its 10-second limit with a valid, near-optimal timetable.
 
 ## API
 

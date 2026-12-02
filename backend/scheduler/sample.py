@@ -60,5 +60,5 @@ def sample_spec() -> dict:
         "rooms": rooms,
         "classes": classes,
         "lessons": lessons,
-        "options": {"spread_subjects": True, "avoid_last_period": True, "compact_teachers": True, "time_limit": 15},
+        "options": {"spread_subjects": True, "avoid_last_period": True, "compact_teachers": True, "time_limit": 10},
     }

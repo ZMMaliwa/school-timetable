@@ -168,7 +168,7 @@ def solve(spec: dict) -> SolveResult:
 
     days = spec["days"]
     D, P = len(days), int(spec["periods"])
-    opts = {"spread_subjects": True, "avoid_last_period": True, "compact_teachers": True, "time_limit": 15}
+    opts = {"spread_subjects": True, "avoid_last_period": True, "compact_teachers": True, "time_limit": 10}
     opts.update(spec.get("options") or {})
 
     teachers = {str(t["id"]): t for t in spec["teachers"]}
