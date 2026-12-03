@@ -1,10 +1,11 @@
 import { useMemo, useState } from "react";
 import type { Entry, SolveResult, Spec } from "../lib/types";
+import { More } from "../ui/icons";
 
 type View = "class" | "teacher" | "room";
 
-// A calm, colour-blind-friendly palette; each subject keeps its colour across views.
-const PALETTE = ["#dbeafe", "#dcfce7", "#fef3c7", "#fce7f3", "#e0e7ff", "#ccfbf1", "#ffedd5", "#ede9fe", "#f1f5f9", "#fee2e2"];
+// Hues spread around the colour wheel; each subject keeps its colour across views and themes.
+const HUES = [212, 152, 38, 330, 262, 178, 18, 280, 196, 0, 95, 50];
 
 function toCsv(spec: Spec, entries: Entry[], names: Record<string, Record<string, string>>) {
   const esc = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
@@ -31,7 +32,7 @@ export function TimetableView({ spec, result, title }: { spec: Spec; result: Sol
 
   const colour = useMemo(() => {
     const subjects = [...new Set(result.entries.map((e) => e.subject))].sort();
-    return Object.fromEntries(subjects.map((s, i) => [s, PALETTE[i % PALETTE.length]]));
+    return Object.fromEntries(subjects.map((s, i) => [s, HUES[i % HUES.length]]));
   }, [result.entries]);
 
   const cell = (d: number, p: number) => result.entries.find((e) => e.day === d && e.period === p && e[view] === current);
@@ -46,27 +47,29 @@ export function TimetableView({ spec, result, title }: { spec: Spec; result: Sol
     URL.revokeObjectURL(a.href);
   }
 
+  const total = options.length;
   return (
-    <section className="card timetable">
-      <div className="tt-head no-print">
+    <section className="card fade-in">
+      <div className="card-head no-print" style={{ flexWrap: "wrap" }}>
         <div className="segmented" role="tablist" aria-label="View timetable by">
           {(["class", "teacher", "room"] as View[]).map((v) => (
-            <button key={v} role="tab" aria-selected={view === v} className={view === v ? "active" : ""} onClick={() => setView(v)}>
+            <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)}>
               By {v}
             </button>
           ))}
         </div>
-        <select value={current} onChange={(e) => setSelected({ ...selected, [view]: e.target.value })} aria-label={`Choose ${view}`}>
+        <label className="sr-only" htmlFor="tt-pick">Choose {view}</label>
+        <select id="tt-pick" className="select" style={{ width: "auto", minWidth: 180, height: 38 }} value={current} onChange={(e) => setSelected({ ...selected, [view]: e.target.value })}>
           {options.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
         </select>
-        <span className="muted small">{load} lessons this week</span>
+        <span className="small faint tabular hide-sm">{load} lessons · 1 of {total} {view}{total === 1 ? "" : view === "class" ? "es" : "s"}</span>
         <span className="spacer" />
-        <button className="secondary" onClick={() => window.print()}>Print</button>
-        <button className="secondary" onClick={download}>Download CSV</button>
+        <button className="btn btn-ghost btn-sm" onClick={() => window.print()}><More.Printer /> <span className="hide-sm">Print</span></button>
+        <button className="btn btn-secondary btn-sm" onClick={download}><More.Download /> CSV</button>
       </div>
 
-      <h2 className="print-only">{title} — {names[view][current]}</h2>
-      <div className="tt-scroll">
+      <h2 className="print-only">{title} · {names[view][current]}</h2>
+      <div className="tt-scroll" style={{ padding: "8px 10px 4px" }}>
         <table className="tt">
           <thead>
             <tr>
@@ -83,10 +86,10 @@ export function TimetableView({ spec, result, title }: { spec: Spec; result: Sol
                   return (
                     <td key={d}>
                       {e ? (
-                        <div className="lesson" style={{ background: colour[e.subject] }}>
+                        <div className="lesson" style={{ ["--h" as string]: colour[e.subject] }} title={`${e.subject} · ${names.teacher[e.teacher]} · ${names.class[e.class]} · ${names.room[e.room]}`}>
                           <strong>{e.subject}</strong>
                           <span>{view === "teacher" ? names.class[e.class] : names.teacher[e.teacher]}</span>
-                          <span className="muted">{view === "room" ? names.class[e.class] : names.room[e.room]}</span>
+                          <span>{view === "room" ? names.class[e.class] : names.room[e.room]}</span>
                         </div>
                       ) : (
                         <div className="free">Free</div>
@@ -98,6 +101,9 @@ export function TimetableView({ spec, result, title }: { spec: Spec; result: Sol
             ))}
           </tbody>
         </table>
+      </div>
+      <div className="legend" style={{ padding: "8px 22px 18px" }}>
+        {Object.entries(colour).map(([s, h]) => <span key={s}><i style={{ ["--h" as string]: h }} /> {s}</span>)}
       </div>
     </section>
   );
